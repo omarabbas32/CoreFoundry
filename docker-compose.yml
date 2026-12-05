@@ -27,7 +27,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: docker/api.Dockerfile
+      dockerfile: Dockerfile
     environment:
       ConnectionStrings__Metadata: Server=db;Port=3306;Database=corefoundry;User=cf_meta;Password=${CF_META_PASSWORD}
       ConnectionStrings__Engine: Server=db;Port=3306;User=cf_engine;Password=${CF_ENGINE_PASSWORD}

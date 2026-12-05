@@ -1,8 +1,14 @@
 **/bin/
 **/obj/
 .git/
+.worktrees/
+.agents/
+.codex/
+.aws/
 .vs/
 .env
+.env.*
+screenshots/
 web/
 tests/
 TestResults/

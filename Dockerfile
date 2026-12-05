@@ -1,4 +1,4 @@
-# CoreFoundry API. Build context: the repository root (see docker-compose.yml).
+# CoreFoundry backend. Dokploy: Dockerfile path = Dockerfile, build context = .
 
 # Build: restore first (cached while only code changes), then publish.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build

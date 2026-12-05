@@ -9,7 +9,7 @@ from the README, can run it with one command, and can try a live demo.
 
 ## 1. One-command run
 
-- [x] `Dockerfile` for the API (multi-stage: `sdk` build → `aspnet` runtime, non-root user): `docker/api.Dockerfile`
+- [x] `Dockerfile` for the API (multi-stage: `sdk` build → `aspnet` runtime, non-root user): repository-root `Dockerfile`
 - [x] `Dockerfile` for web (Next.js `output: "standalone"`): `docker/web.Dockerfile`
 - [x] `docker-compose.yml`: `mysql`, `api`, `web`, and a reverse proxy (Caddy)
       serving both under **one origin**: `/` → web, `/api` → api.

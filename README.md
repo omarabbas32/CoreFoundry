@@ -57,6 +57,28 @@ Only the web app is published: it proxies `/api` to the API container, so the br
 API isn't reachable directly. curl works through the same origin: `http://localhost:3100/api/...`.
 For a public deployment, put HTTPS in front of the web port (the refresh cookie is `Secure`).
 
+## Deploy the backend with Dokploy
+
+Create an Application using the repository as its source. Select the **Dockerfile** build type,
+set **Dockerfile Path** to `Dockerfile`, **Docker Context Path** to `.`, and leave the build stage empty.
+The backend listens on container port **8080**. `/health/live` checks the process; `/health` checks MySQL access.
+
+Connect the application to the MySQL service's private Docker network. In Dokploy's runtime environment,
+replace the placeholders below with that service's internal hostname and the credentials created for it:
+
+```dotenv
+ASPNETCORE_ENVIRONMENT=Production
+ConnectionStrings__Metadata=Server=<mysql-internal-host>;Port=3306;Database=corefoundry;User=cf_meta;Password=<metadata-password>
+ConnectionStrings__Engine=Server=<mysql-internal-host>;Port=3306;User=cf_engine;Password=<engine-password>
+Jwt__SigningKey=<random-secret-at-least-32-characters>
+Database__MigrateOnStartup=true
+```
+
+Provision the `corefoundry` database and both users before deploying. Startup migrations create the metadata
+tables; project databases are created as projects are added. Keep credentials in Dokploy's environment settings.
+The separately deployed web app must be built with `API_ORIGIN` pointing to this backend's reachable internal
+address, including port `8080`.
+
 ## Run locally
 
 ### 1. MySQL (one time)
