@@ -162,7 +162,7 @@ public sealed class AuthService(
         }
     }
 
-    private static string ValidateEmail(string email)
+    internal static string ValidateEmail(string email)
     {
         try
         {
@@ -174,7 +174,7 @@ public sealed class AuthService(
         }
     }
 
-    private static void ValidatePassword(string password)
+    internal static void ValidatePassword(string password)
     {
         if (password is null || password.Length < PasswordMinLength)
         {

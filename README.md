@@ -79,6 +79,42 @@ tables; project databases are created as projects are added. Keep credentials in
 The separately deployed web app must be built with `API_ORIGIN` pointing to this backend's reachable internal
 address, including port `8080`.
 
+### Migrations and the initial account
+
+`Database__MigrateOnStartup=true` applies pending metadata migrations before the API starts. To apply them
+as a separate deployment step instead, run this in the backend container terminal:
+
+```bash
+dotnet CoreFoundry.Api.dll migrate
+```
+
+The command uses the runtime environment's connection strings, exits after migrating, and returns a nonzero
+exit code if migration fails. It does not start the web server or seed an account. No SDK or EF tools are needed.
+After a separate migration step, `Database__MigrateOnStartup` can be set to `false`.
+
+To create your initial login account during deployment, add these runtime variables in Dokploy:
+
+```dotenv
+Database__MigrateOnStartup=true
+Bootstrap__Enabled=true
+Bootstrap__Email=<your-email>
+Bootstrap__Password=<unique-password-between-10-and-128-characters>
+```
+
+Alternatively, set only `Bootstrap__Email` and `Bootstrap__Password`, then run:
+
+```bash
+dotnet CoreFoundry.Api.dll seed-account
+```
+
+`seed-account` applies pending migrations first, creates the account, and exits. Both seeding paths normalize
+the email address and store a password hash. An existing account is left unchanged, including its password;
+redeploying does not reset it. No credentials or tokens are printed. After the first successful seed, disable
+`Bootstrap__Enabled` and remove `Bootstrap__Password` from Dokploy's environment settings.
+
+This account can create projects and becomes their Owner. CoreFoundry's Owner/Admin permissions are per project;
+there is no global administrator role. This production bootstrap does not create the demo accounts or sample data.
+
 ## Run locally
 
 ### 1. MySQL (one time)

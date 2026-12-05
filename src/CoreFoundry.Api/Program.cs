@@ -1,10 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CoreFoundry.Api;
 using CoreFoundry.Api.Auth;
 using CoreFoundry.Api.Authorization;
 using CoreFoundry.Api.Errors;
 using CoreFoundry.Api.Projects;
 using CoreFoundry.Application;
+using CoreFoundry.Application.Auth;
 using CoreFoundry.Application.Demo;
 using CoreFoundry.Infrastructure;
 using CoreFoundry.Infrastructure.Auth;
@@ -60,11 +62,37 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 var app = builder.Build();
 
-// Docker Compose starts from an empty database: apply the metadata migrations before serving.
-// Locally they're applied with `dotnet ef database update` instead (see README).
-if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+// The migrate command works in the runtime-only container and exits before serving traffic.
+var migrateOnly = args is ["migrate"];
+var seedAccountOnly = args is ["seed-account"];
+if (migrateOnly || seedAccountOnly || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
+    BootstrapLog.MigrationsStarting(app.Logger);
     await app.Services.MigrateMetadataDatabaseAsync();
+    BootstrapLog.MigrationsCompleted(app.Logger);
+}
+
+if (migrateOnly)
+{
+    await app.DisposeAsync();
+    return;
+}
+
+if (seedAccountOnly || app.Configuration.GetValue<bool>("Bootstrap:Enabled"))
+{
+    var email = app.Configuration["Bootstrap:Email"]
+        ?? throw new InvalidOperationException("Set Bootstrap__Email to seed the initial account.");
+    var password = app.Configuration["Bootstrap:Password"]
+        ?? throw new InvalidOperationException("Set Bootstrap__Password to seed the initial account.");
+    await using var scope = app.Services.CreateAsyncScope();
+    var result = await scope.ServiceProvider.GetRequiredService<AccountSeeder>().SeedAsync(email, password, CancellationToken.None);
+    BootstrapLog.AccountSeeded(app.Logger, result.Created);
+}
+
+if (seedAccountOnly)
+{
+    await app.DisposeAsync();
+    return;
 }
 
 // `dotnet run -- seed` (or `docker compose exec api dotnet CoreFoundry.Api.dll seed`): add the demo data and exit.
