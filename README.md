@@ -97,8 +97,11 @@ cookie. Dokploy's generated HTTP-only preview address can display the UI but is 
 
 ### Migrations and the initial account
 
-`Database__MigrateOnStartup=true` applies pending metadata migrations before the API starts. To apply them
-as a separate deployment step instead, run this in the backend container terminal:
+The backend Docker image enables `Database__MigrateOnStartup=true` by default. Each deployment applies
+pending metadata migrations before the API starts accepting requests. Already-applied migrations are skipped.
+If database authentication or a migration fails, the API exits instead of serving against an outdated schema.
+
+To apply migrations as a separate deployment step instead, run this in the backend container terminal:
 
 ```bash
 dotnet CoreFoundry.Api.dll migrate

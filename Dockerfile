@@ -17,6 +17,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
 ENV ASPNETCORE_HTTP_PORTS=8080
+# Apply pending metadata migrations before the API accepts traffic on each deployment.
+ENV Database__MigrateOnStartup=true
 EXPOSE 8080
 USER $APP_UID
 ENTRYPOINT ["dotnet", "CoreFoundry.Api.dll"]
