@@ -43,7 +43,7 @@ services:
   web:
     build:
       context: web
-      dockerfile: ../docker/web.Dockerfile
+      dockerfile: Dockerfile
       args:
         API_ORIGIN: http://api:8080
     ports:

@@ -79,6 +79,21 @@ tables; project databases are created as projects are added. Keep credentials in
 The separately deployed web app must be built with `API_ORIGIN` pointing to this backend's reachable internal
 address, including port `8080`.
 
+### Deploy the frontend with Dokploy
+
+Create a separate Application from the same repository and branch. Set **Build Path** to `/web`, select
+**Dockerfile** as the build type, use **Dockerfile Path** `Dockerfile`, **Docker Context Path** `.`, and leave
+the build stage empty. The frontend Dockerfile uses Node.js 22 and runs the standalone server on port **3000**.
+
+In Dokploy's **Environment → Build Time Arguments**, set `API_ORIGIN` to the backend's internal address,
+for example `http://corefoundry-cfapi-yox7gn:8080`. This is an origin only, without `/api` at the end.
+The frontend and backend must share the private Docker network. Changing the proxy target requires rebuilding
+the frontend because Next.js saves rewrites at build time; setting a runtime variable alone does not change it.
+
+Add your frontend's domain with container port **3000** and HTTPS. The browser calls `/api` on this same
+frontend domain; the frontend proxies those requests to the backend. HTTPS is needed for the Secure refresh
+cookie. Dokploy's generated HTTP-only preview address can display the UI but is not suitable for normal sign-in.
+
 ### Migrations and the initial account
 
 `Database__MigrateOnStartup=true` applies pending metadata migrations before the API starts. To apply them
