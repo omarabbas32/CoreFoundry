@@ -82,8 +82,9 @@ address, including port `8080`.
 ### Deploy the frontend with Dokploy
 
 Create a separate Application from the same repository and branch. Set **Build Path** to `/web`, select
-**Dockerfile** as the build type, use **Dockerfile Path** `Dockerfile`, **Docker Context Path** `.`, and leave
-the build stage empty. The frontend Dockerfile uses Node.js 22 and runs the standalone server on port **3000**.
+**Dockerfile** as the build type, use **Dockerfile Path** `Dockerfile`, **Docker Context Path** `web`, and leave
+the build stage empty. Dokploy resolves the context from the repository root. The frontend Dockerfile uses
+Node.js 22 and runs the standalone server on port **3000**.
 
 In Dokploy's **Environment → Build Time Arguments**, set `API_ORIGIN` to the backend's internal address,
 for example `http://corefoundry-cfapi-yox7gn:8080`. This is an origin only, without `/api` at the end.

@@ -1,4 +1,4 @@
-# CoreFoundry frontend. Dokploy: build path /web, Dockerfile path Dockerfile, context .
+# CoreFoundry frontend. Dokploy: build path /web, Dockerfile path Dockerfile, context web.
 
 FROM node:22-alpine AS deps
 WORKDIR /app
