@@ -33,11 +33,12 @@ export function AiKeyDialog({ open, onClose }: { open: boolean; onClose: () => v
           {current.hasOwnKey ? (
             <>
               The assistant uses <span className="font-medium text-foreground">your key</span> (…{current.hint}).
+              {current.hasDefaultKey && " Switching to the default removes your saved key."}
             </>
           ) : current.hasDefaultKey ? (
             <>
-              The assistant uses CoreFoundry&apos;s key, up to {current.dailyCallsOnDefaultKey} calls a day. Add your own Groq
-              key for more.
+              Use CoreFoundry&apos;s default Groq key for up to {current.dailyCallsOnDefaultKey} calls a day, or add your own
+              Groq key below.
             </>
           ) : (
             <>CoreFoundry has no key of its own: add your Groq key to use the assistant.</>
@@ -57,13 +58,29 @@ export function AiKeyDialog({ open, onClose }: { open: boolean; onClose: () => v
         </Field>
         <p className="text-xs text-muted">Stored encrypted; it&apos;s never shown again, only its last 4 characters.</p>
         <div className="flex flex-wrap justify-end gap-2">
-          {current?.hasOwnKey && (
+          {current?.hasDefaultKey ? (
+            <Button
+              type="button"
+              variant="secondary"
+              loading={save.isPending && save.variables === null}
+              disabled={save.isPending}
+              onClick={() => {
+                if (current.hasOwnKey) {
+                  save.mutate(null, { onSuccess: close });
+                } else {
+                  close();
+                }
+              }}
+            >
+              Use default Groq key
+            </Button>
+          ) : current?.hasOwnKey && (
             <Button type="button" variant="secondary" loading={save.isPending && save.variables === null} onClick={() => save.mutate(null)}>
               Remove my key
             </Button>
           )}
-          <Button type="submit" loading={save.isPending && save.variables !== null} disabled={!key.trim()}>
-            Save key
+          <Button type="submit" loading={save.isPending && save.variables !== null} disabled={save.isPending || !key.trim()}>
+            Use my Groq key
           </Button>
         </div>
       </form>
