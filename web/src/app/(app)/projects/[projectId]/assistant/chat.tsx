@@ -82,6 +82,8 @@ export function Composer({
   onBack,
   initialText = "",
   maxLength = 4000,
+  rows = 1,
+  submitLabel = "Send",
 }: {
   id: string;
   label: string;
@@ -94,6 +96,8 @@ export function Composer({
   /** Pre-filled text, e.g. a picked example; the user can edit it before sending. */
   initialText?: string;
   maxLength?: number;
+  rows?: number;
+  submitLabel?: string;
 }) {
   const [text, setText] = useState(initialText);
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -129,11 +133,11 @@ export function Composer({
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <div className="flex items-end gap-2">
+      <div className={rows > 1 ? "flex flex-col items-end gap-2 sm:flex-row" : "flex items-end gap-2"}>
         <textarea
           id={id}
           ref={ref}
-          rows={1}
+          rows={rows}
           maxLength={maxLength}
           className={textareaClass}
           placeholder={placeholder}
@@ -153,7 +157,7 @@ export function Composer({
           </Button>
         )}
         <Button type="submit" disabled={!text.trim() || sending}>
-          Send
+          {submitLabel}
         </Button>
       </div>
       <p className="text-xs text-muted">Enter to send · Shift+Enter for a new line</p>

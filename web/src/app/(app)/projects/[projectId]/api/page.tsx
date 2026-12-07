@@ -25,8 +25,8 @@ function useOrigin() {
 type Tab = "data-api" | "access" | "export";
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: "data-api", label: "Try the Data API" },
-  { id: "access", label: "Exported backend: access & realtime" },
+  { id: "data-api", label: "Data API" },
+  { id: "access", label: "Access & realtime" },
   { id: "export", label: "Download" },
 ];
 
@@ -68,7 +68,7 @@ export default function ApiPage() {
   const selected = tables.find((table) => table.name === chosen) ?? tables[0];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">API &amp; access</h1>
         <p className="text-sm text-muted">
@@ -76,7 +76,7 @@ export default function ApiPage() {
         </p>
       </div>
 
-      <div role="tablist" aria-label="API sections" className="flex gap-1 overflow-x-auto border-b border-border">
+      <div role="tablist" aria-label="API sections" className="grid grid-cols-3 border-b border-border sm:flex sm:gap-2">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -100,7 +100,7 @@ export default function ApiPage() {
               show(tabs[next].id);
               document.getElementById(`tab-${tabs[next].id}`)?.focus();
             }}
-            className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors ${
+            className={`-mb-px min-h-11 border-b-2 px-2 py-2 text-sm leading-tight transition-colors sm:px-3 ${
               tab === item.id ? "border-accent font-medium text-foreground" : "border-transparent text-muted hover:text-foreground"
             }`}
           >
@@ -112,14 +112,14 @@ export default function ApiPage() {
       {schema.error && <Alert>{schema.error.message}</Alert>}
 
       {tab === "data-api" && (
-        <div role="tabpanel" id="panel-data-api" aria-labelledby="tab-data-api" className="grid gap-6">
+        <div role="tabpanel" id="panel-data-api" aria-labelledby="tab-data-api" className="grid grid-cols-1 gap-6">
           <p className="text-sm text-muted">
             CoreFoundry&apos;s own REST endpoints for this project&apos;s applied tables, for you and your team (any member,
             Developer and up). They follow the last applied schema
             {schema.data && <> (version {schema.data.schemaVersion})</>}. Your app should use the exported backend instead.
           </p>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <Card className="grid content-start gap-3 p-5">
               <h2 className="font-semibold">Base URL</h2>
               <CodeBlock code={base} />
@@ -135,7 +135,7 @@ export default function ApiPage() {
             <Card className="grid justify-items-center gap-2 px-6 py-12 text-center">
               <p className="font-medium">No endpoints yet</p>
               <p className="text-sm text-muted">Design tables and apply the plan: each applied table gets its endpoints right away.</p>
-              <div className="flex gap-4 text-sm font-medium">
+              <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm font-medium">
                 <Link href={`/projects/${projectId}/tables`} className="text-accent hover:underline">
                   Open table designer
                 </Link>
@@ -153,7 +153,7 @@ export default function ApiPage() {
                     type="button"
                     aria-current={table.name === selected?.name ? "true" : undefined}
                     onClick={() => show("data-api", table.name)}
-                    className={`rounded-md border px-2.5 py-1 font-mono ${
+                    className={`max-w-full rounded-md border px-2.5 py-1 font-mono wrap-anywhere ${
                       table.name === selected?.name
                         ? "border-accent bg-accent-soft text-accent"
                         : "border-border bg-surface hover:bg-surface-muted"
@@ -171,7 +171,7 @@ export default function ApiPage() {
       )}
 
       {tab === "access" && (
-        <div role="tabpanel" id="panel-access" aria-labelledby="tab-access" className="grid gap-4">
+        <div role="tabpanel" id="panel-access" aria-labelledby="tab-access" className="grid grid-cols-1 gap-4">
           <p className="text-sm text-muted">
             These rules are written into the backend you download: who may read and write each table, and which tables
             send realtime events. They take effect on your next download, without an apply.
@@ -181,7 +181,7 @@ export default function ApiPage() {
       )}
 
       {tab === "export" && (
-        <div role="tabpanel" id="panel-export" aria-labelledby="tab-export" className="grid gap-4">
+        <div role="tabpanel" id="panel-export" aria-labelledby="tab-export" className="grid grid-cols-1 gap-4">
           <ExportCard projectId={projectId} onReviewAccess={() => show("access")} />
         </div>
       )}
@@ -234,9 +234,9 @@ function AccessSection({ projectId }: { projectId: number }) {
           {tables.data?.map((table) => (
             <div
               key={table.id}
-              className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 last:border-0 last:pb-0"
+              className="flex flex-col gap-3 border-b border-border pb-3 last:border-0 last:pb-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
             >
-              <span className="font-mono text-sm">{table.name}</span>
+              <span className="font-mono text-sm wrap-anywhere">{table.name}</span>
               <div className="flex flex-wrap items-end gap-3">
                 <AccessSelects
                   idPrefix={`access-${table.id}`}
@@ -362,9 +362,9 @@ const response = await fetch("${url}", {
 if (!response.ok) console.error(await response.json()); // errors: { column: ["message"] }`;
 
   return (
-    <Card className="grid gap-4 p-5">
+    <Card className="grid grid-cols-1 gap-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-mono text-lg font-semibold">{table.name}</h2>
+        <h2 className="min-w-0 font-mono text-lg font-semibold wrap-anywhere">{table.name}</h2>
         <Link href={`/projects/${projectId}/data/${table.name}`} className="text-sm font-medium text-accent hover:underline">
           Browse data
         </Link>
@@ -376,7 +376,7 @@ if (!response.ok) console.error(await response.json()); // errors: { column: ["m
             <span className="w-16">
               <Badge tone={methodTone[endpoint.method]}>{endpoint.method}</Badge>
             </span>
-            <span className="font-mono text-xs">
+            <span className="min-w-0 font-mono text-xs wrap-anywhere">
               /{table.name}
               {endpoint.path}
             </span>
@@ -385,7 +385,7 @@ if (!response.ok) console.error(await response.json()); // errors: { column: ["m
         ))}
       </ul>
 
-      <div className="overflow-x-auto">
+      <div className="min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label="Table fields">
         <table className="w-full text-sm">
           <thead className="border-b border-border text-left text-xs text-muted">
             <tr>
@@ -425,7 +425,7 @@ if (!response.ok) console.error(await response.json()); // errors: { column: ["m
         </p>
       </div>
 
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <div role="tablist" aria-label="Example language" className="flex gap-1">
           {(["curl", "fetch"] as const).map((name) => (
             <button
@@ -547,15 +547,13 @@ function CodeBlock({ code }: { code: string }) {
   }
 
   return (
-    <div className="relative">
-      <pre className="overflow-auto rounded-md border border-border bg-surface-muted p-3 pr-20 font-mono text-xs leading-relaxed">{code}</pre>
-      <Button
-        variant="secondary"
-        className="absolute top-2 right-2 h-7 px-2 text-xs"
-        onClick={() => void copy().catch(() => undefined)}
-      >
-        {copied ? "Copied" : "Copy"}
-      </Button>
+    <div className="min-w-0 rounded-md border border-border bg-surface-muted">
+      <div className="flex justify-end border-b border-border px-2 py-1.5">
+        <Button variant="secondary" className="h-8 px-2 text-xs" onClick={() => void copy().catch(() => undefined)}>
+          {copied ? "Copied" : "Copy"}
+        </Button>
+      </div>
+      <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto p-3 font-mono text-xs leading-relaxed">{code}</pre>
     </div>
   );
 }
