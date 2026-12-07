@@ -74,6 +74,11 @@ Jwt__SigningKey=<random-secret-at-least-32-characters>
 Database__MigrateOnStartup=true
 ```
 
+To give signed-in users access to **Design with AI** without asking them for a Groq key, add the optional
+`Ai__ApiKey=<your-groq-api-key>` to the API application's runtime environment in Dokploy, then redeploy the API.
+Copy the key from your [Groq console](https://console.groq.com) and store it in Dokploy. Keep the actual key out of
+this README and the frontend environment. See [AI assistant](#ai-assistant) for the user flow and daily limit.
+
 Provision the `corefoundry` database and both users before deploying. Startup migrations create the metadata
 tables; project databases are created as projects are added. Keep credentials in Dokploy's environment settings.
 The separately deployed web app must be built with `API_ORIGIN` pointing to this backend's reachable internal
@@ -349,10 +354,13 @@ Each member's conversations are their own, and are saved, so you can leave and r
 
 It uses [Groq](https://console.groq.com) (an OpenAI-compatible API; model `openai/gpt-oss-120b` by default):
 
-- **Server key** (optional, local runs only): `Ai:ApiKey` in user-secrets (see step 2 above). Each user may make
-  up to `Ai:DailyCallsPerUser` (60) calls a day on it. Docker doesn't set one.
-- **Your own key:** **AI key** in the header. It's stored encrypted (ASP.NET Core Data Protection, keys in the
-  metadata database) and never shown again; your own key isn't capped.
+- **Server key** (optional): set `Ai__ApiKey` in Dokploy or `Ai:ApiKey` in local user-secrets. After signing in,
+  open a project and select **Design with AI**. The shared key allows 60 calls per user per day by default
+  (`Ai__DailyCallsPerUser` in Dokploy or `Ai:DailyCallsPerUser` in local configuration).
+- **Your own key:** after signing in, select **AI key** in the header to add a Groq key. CoreFoundry encrypts it
+  with ASP.NET Core Data Protection and applies the shared daily limit only to calls using the server key.
+- **Switch keys:** on **Design with AI**, open **AI key options**. Choose **Use my Groq key** to save your own key
+  or **Use default Groq key** when the deployment offers one. Switching to the default removes your saved key.
 - Other settings: `Ai:Model`, `Ai:BaseUrl` (any OpenAI-compatible API), `Ai:TimeoutSeconds`,
   `Ai:MaxCompletionTokens` (32768; a reasoning model's thinking counts too), `Ai:ReasoningEffort` (`low`; empty for
   models without reasoning), and the per-user rate limit `RateLimiting:AssistantPermitLimit` per

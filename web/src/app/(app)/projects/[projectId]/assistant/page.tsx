@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { AiKeyDialog } from "@/components/ai-key-dialog";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { Alert, Badge, Card } from "@/components/ui";
-import { useAssistantSession, useAssistantSessions, useAssistantStep, useTables } from "@/lib/queries";
+import { Alert, Badge, Button, Card } from "@/components/ui";
+import { useAiKey, useAssistantSession, useAssistantSessions, useAssistantStep, useTables } from "@/lib/queries";
 import type { AssistantSessionStatus } from "@/lib/types";
 import { Bubble, Composer, TypingBubble } from "./chat";
 import { Conversation } from "./conversation";
@@ -26,6 +27,8 @@ export default function AssistantPage() {
 function Assistant() {
   const projectId = Number(useParams<{ projectId: string }>().projectId);
   const chosen = useSearchParams().get("session");
+  const { data: aiKey } = useAiKey();
+  const [editingKey, setEditingKey] = useState(false);
   const tables = useTables(projectId);
   const sessions = useAssistantSessions(projectId);
   const open = sessions.data?.find((session) => session.status === "Asking" || session.status === "Proposed");
@@ -61,6 +64,22 @@ function Assistant() {
 
       {sessions.error && <Alert>{sessions.error.message}</Alert>}
       {session.error && <Alert>{session.error.message}</Alert>}
+
+      {aiKey && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-4 py-2">
+          <p className="text-sm text-muted">
+            {aiKey.hasOwnKey
+              ? "Using your Groq key."
+              : aiKey.hasDefaultKey
+                ? `Using CoreFoundry’s default Groq key (${aiKey.dailyCallsOnDefaultKey} calls per day). You can also add your own.`
+                : "Add your Groq key to use the assistant."}
+          </p>
+          <Button type="button" variant="secondary" onClick={() => setEditingKey(true)}>
+            AI key options
+          </Button>
+        </div>
+      )}
+      {editingKey && <AiKeyDialog open={editingKey} onClose={() => setEditingKey(false)} />}
 
       {session.data ? (
         <Conversation key={session.data.id} projectId={projectId} session={session.data} />
