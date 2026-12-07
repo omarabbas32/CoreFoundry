@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FoundryScene } from "@/components/foundry-scene";
 import { PageTitle } from "@/components/page-title";
 import { RoleBadge, StatusBadge } from "@/components/project-badges";
 import { Alert, Badge, Button, Card, Input } from "@/components/ui";
@@ -14,7 +13,7 @@ const templateNames: Record<string, string> = { ecommerce: "E-commerce" };
 
 export default function ProjectsPage() {
   const projects = useProjects();
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<"standard" | "assistant" | null>(null);
   const [search, setSearch] = useState("");
 
   const all = projects.data ?? [];
@@ -29,13 +28,13 @@ export default function ProjectsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
           <p className="text-sm text-muted">Each project has its own MySQL database and its own exported backend.</p>
         </div>
-        <Button onClick={() => setCreating(true)}>New project</Button>
+        <Button variant="secondary" onClick={() => setCreating("standard")}>New project</Button>
       </div>
 
       {projects.isPending && <ProjectsSkeleton />}
       {projects.error && <Alert>{projects.error.message}</Alert>}
 
-      {projects.data?.length === 0 && <Welcome onCreate={() => setCreating(true)} />}
+      {projects.data && <AssistantIntro onCreate={() => setCreating("assistant")} />}
 
       {all.length > 6 && (
         <div className="flex flex-wrap items-center gap-3">
@@ -65,7 +64,7 @@ export default function ProjectsPage() {
       )}
       {all.length > 0 && shown.length === 0 && <p className="text-sm text-muted">No project matches “{search}”.</p>}
 
-      <CreateProjectDialog open={creating} onClose={() => setCreating(false)} />
+      <CreateProjectDialog open={creating !== null} startWithAi={creating === "assistant"} onClose={() => setCreating(null)} />
     </div>
   );
 }
@@ -102,6 +101,18 @@ function ProjectCard({ project }: { project: Project }) {
           <span className="ml-auto">Created {created}</span>
         </div>
 
+        {project.status === "Active" && (
+          <div className="border-t border-border pt-3">
+            <Link
+              href={`/projects/${project.id}/assistant`}
+              aria-label={`Design with AI in ${project.name}`}
+              className="relative z-10 inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-medium text-accent hover:bg-accent-soft hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Design with AI <span aria-hidden>↗</span>
+            </Link>
+          </div>
+        )}
+
         {canRetry && (
           <div className="relative z-10 flex items-center gap-2">
             <Button variant="secondary" className="h-8" loading={retry.isPending} onClick={() => retry.mutate(project.id)}>
@@ -119,38 +130,36 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-/** First visit: what CoreFoundry does, in three steps, and one button. */
-function Welcome({ onCreate }: { onCreate: () => void }) {
-  const steps = [
-    ["Create a project", "It gets its own MySQL database."],
-    ["Design the tables", "With the AI assistant, a template, or by hand."],
-    ["Apply and export", "Review the SQL, apply it, and download a C# Clean Architecture backend."],
-  ];
+function AssistantIntro({ onCreate }: { onCreate: () => void }) {
   return (
-    <Card className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
-      <div className="grid gap-4">
-        <div className="grid gap-1">
-          <h2 className="text-lg font-semibold">Welcome to CoreFoundry</h2>
-          <p className="text-sm text-muted">From an idea to a running backend in three steps.</p>
+    <Card className="grid items-center gap-5 overflow-hidden border-accent/25 bg-gradient-to-br from-accent-soft to-surface p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
+      <div className="grid gap-5">
+        <div className="grid max-w-lg gap-2">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Design your database with AI</h2>
+          <p className="text-sm leading-relaxed text-muted sm:text-base">
+            Describe what you’re building. The assistant asks follow-up questions and drafts a MySQL schema for you to review.
+          </p>
         </div>
-        <ol className="grid gap-3">
-          {steps.map(([title, text], index) => (
-            <li key={title} className="flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent">
-                {index + 1}
-              </span>
-              <span className="grid">
-                <span className="font-medium">{title}</span>
-                <span className="text-sm text-muted">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
         <div>
-          <Button onClick={onCreate}>Create your first project</Button>
+          <Button onClick={onCreate}>Start a project with AI</Button>
         </div>
       </div>
-      <FoundryScene className="hidden sm:block" />
+      <div className="hidden rounded-xl border border-border bg-surface/90 p-4 shadow-sm md:grid md:gap-3">
+        <div>
+          <p className="text-xs font-medium text-accent">Example proposal</p>
+          <p className="text-sm font-semibold">Clinic booking app</p>
+        </div>
+        <dl className="grid gap-2 text-xs">
+          <div className="grid grid-cols-[7rem_1fr] gap-1 rounded-md bg-surface-muted px-3 py-2">
+            <dt className="font-mono font-medium">patients</dt>
+            <dd className="text-muted">name, email</dd>
+          </div>
+          <div className="grid grid-cols-[7rem_1fr] gap-1 rounded-md bg-surface-muted px-3 py-2">
+            <dt className="font-mono font-medium">appointments</dt>
+            <dd className="text-muted">patient_id, starts_at</dd>
+          </div>
+        </dl>
+      </div>
     </Card>
   );
 }

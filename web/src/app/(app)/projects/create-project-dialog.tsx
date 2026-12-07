@@ -14,7 +14,7 @@ const schema = z.object({
   name: z.string().trim().min(1, "Give the project a name.").max(100, "Use at most 100 characters."),
 });
 
-export function CreateProjectDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CreateProjectDialog({ open, onClose, startWithAi }: { open: boolean; onClose: () => void; startWithAi: boolean }) {
   const router = useRouter();
   const create = useCreateProject();
   const applyTemplate = useApplyTemplate();
@@ -38,7 +38,7 @@ export function CreateProjectDialog({ open, onClose }: { open: boolean; onClose:
   const submit = handleSubmit(async ({ name }) => {
     try {
       const project = await create.mutateAsync(name);
-      if (choice.key) {
+      if (choice.key && !startWithAi) {
         try {
           await applyTemplate.mutateAsync({ projectId: project.id, key: choice.key, withSampleData: choice.withSampleData });
         } catch {
@@ -46,18 +46,24 @@ export function CreateProjectDialog({ open, onClose }: { open: boolean; onClose:
         }
       }
 
+      const projectPath = `/projects/${project.id}`;
+      const destination = startWithAi
+        ? project.status === "Active" ? `${projectPath}/assistant` : projectPath
+        : choice.key ? `${projectPath}/tables` : projectPath;
       close();
-      router.push(choice.key ? `/projects/${project.id}/tables` : `/projects/${project.id}`);
+      router.push(destination);
     } catch (error) {
       if (error instanceof ApiError && error.fieldErrors.name) setError("name", { message: error.fieldErrors.name[0] });
     }
   });
 
   return (
-    <Dialog open={open} onClose={close} title="New project">
+    <Dialog open={open} onClose={close} title={startWithAi ? "Start a project with AI" : "New project"}>
       <form onSubmit={submit} noValidate className="grid gap-4">
         <p className="text-sm text-muted">
-          CoreFoundry creates a MySQL database for the project. You can design its tables next.
+          {startWithAi
+            ? "Name your project, then describe what you want to build in the AI assistant."
+            : "CoreFoundry creates a MySQL database for the project. You can design its tables next."}
         </p>
         {create.error && !(create.error instanceof ApiError && create.error.fieldErrors.name) && (
           <Alert>{create.error.message}</Alert>
@@ -71,13 +77,13 @@ export function CreateProjectDialog({ open, onClose }: { open: boolean; onClose:
             {...register("name")}
           />
         </Field>
-        <TemplatePicker value={choice} onChange={setChoice} />
+        {!startWithAi && <TemplatePicker value={choice} onChange={setChoice} />}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button type="submit" loading={create.isPending || applyTemplate.isPending}>
-            Create project
+            {startWithAi ? "Create and open assistant" : "Create project"}
           </Button>
         </div>
       </form>

@@ -45,8 +45,8 @@ cp .env.example .env      # then change every password and the signing key
 docker compose up --build
 ```
 
-In Docker the AI assistant has no shared key: each user adds their own [Groq](https://console.groq.com) key in the
-app (**AI key** in the header).
+To share a default [Groq](https://console.groq.com) key in Docker Compose, set `Ai__ApiKey` in `.env` and run
+`docker compose up -d api`. Signed-in users can use the shared key or add their own through **AI key** in the header.
 
 Open http://localhost:3100 (change `WEB_PORT` in `.env` if that port is taken). The first start builds the images
 and creates the database: MySQL 8.4, the `corefoundry` metadata database and the two least-privilege accounts
@@ -354,8 +354,8 @@ Each member's conversations are their own, and are saved, so you can leave and r
 
 It uses [Groq](https://console.groq.com) (an OpenAI-compatible API; model `openai/gpt-oss-120b` by default):
 
-- **Server key** (optional): set `Ai__ApiKey` in Dokploy or `Ai:ApiKey` in local user-secrets. After signing in,
-  open a project and select **Design with AI**. The shared key allows 60 calls per user per day by default
+- **Server key** (optional): set `Ai__ApiKey` in Docker Compose's `.env` or Dokploy, or `Ai:ApiKey` in local user-secrets.
+  After signing in, open a project and select **Design with AI**. The shared key allows 60 calls per user per day by default
   (`Ai__DailyCallsPerUser` in Dokploy or `Ai:DailyCallsPerUser` in local configuration).
 - **Your own key:** after signing in, select **AI key** in the header to add a Groq key. CoreFoundry encrypts it
   with ASP.NET Core Data Protection and applies the shared daily limit only to calls using the server key.

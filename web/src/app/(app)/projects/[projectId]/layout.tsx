@@ -45,7 +45,7 @@ export default function ProjectLayout({ children }: LayoutProps<"/projects/[proj
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10">
       <ProjectNav project={project.data} />
       <div className="min-w-0">{children}</div>
     </div>

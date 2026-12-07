@@ -8,7 +8,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { Alert, Badge, Button, Card } from "@/components/ui";
 import { useAiKey, useAssistantSession, useAssistantSessions, useAssistantStep, useTables } from "@/lib/queries";
 import type { AssistantSessionStatus } from "@/lib/types";
-import { Bubble, Composer, TypingBubble } from "./chat";
+import { Composer, TypingBubble } from "./chat";
 import { Conversation } from "./conversation";
 
 /**
@@ -43,13 +43,11 @@ function Assistant() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-accent/25 bg-gradient-to-br from-accent-soft to-surface p-5 sm:p-6">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{extending ? "Extend with AI" : "Design with AI"}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{extending ? "Extend with AI" : "Design with AI"}</h1>
           <p className="max-w-2xl text-sm text-muted">
-            Describe your app. The AI asks a few questions, one at a time, then proposes tables. Nothing is created until
-            you confirm, and then only as drafts you review and apply. Your conversations are yours: other members have
-            their own.
+            Tell the assistant what you’re building. It asks follow-up questions and suggests tables you can review before applying.
           </p>
         </div>
         {viewingPast && (
@@ -120,74 +118,63 @@ const historyTone: Record<AssistantSessionStatus, "accent" | "warn" | "ok" | "ne
 };
 
 const newProjectExamples = [
-  "A booking app for a small clinic: patients, doctors and appointments",
-  "An online bookshop with authors, books, orders and reviews",
-  "A task tracker for teams with projects, tasks and comments",
+  { label: "Clinic booking", prompt: "A booking app for a small clinic: patients, doctors and appointments" },
+  { label: "Online bookshop", prompt: "An online bookshop with authors, books, orders and reviews" },
+  { label: "Team task tracker", prompt: "A task tracker for teams with projects, tasks and comments" },
 ];
 
 const extendExamples = [
-  "Let customers leave reviews and ratings",
-  "Add discount codes that apply to orders",
-  "Track stock per warehouse",
+  { label: "Reviews and ratings", prompt: "Let customers leave reviews and ratings" },
+  { label: "Discount codes", prompt: "Add discount codes that apply to orders" },
+  { label: "Warehouse stock", prompt: "Track stock per warehouse" },
 ];
 
-/** The first message: what the user wants. It shows as their first bubble right away, while the AI thinks. */
 function StartForm({ projectId, extending }: { projectId: number; extending: boolean }) {
   const step = useAssistantStep(projectId);
-  const [example, setExample] = useState<string | null>(null);
+  const [example, setExample] = useState({ prompt: "", revision: 0 });
   const start = (goal: string) => step.mutateAsync({ kind: "start", goal });
 
-  if (step.isPending && step.variables?.kind === "start") {
-    return (
-      <Card className="p-5">
-        <ol className="grid gap-3" role="log" aria-live="polite">
-          <Bubble from="you" label="Goal" pending>
-            {step.variables.goal}
-          </Bubble>
-          <TypingBubble />
-        </ol>
-      </Card>
-    );
-  }
-
   return (
-    <Card className="grid gap-4 p-5">
-      <ol className="grid gap-3">
-        <Bubble from="ai">
-          {extending
-            ? "What would you like to add to this project? I'll look at the tables you already have."
-            : "What are you building? One sentence is enough; I'll ask about the details."}
-        </Bubble>
-      </ol>
-
-      <div className="grid gap-1.5 pl-9">
-        <p className="text-xs text-muted">Try an example</p>
-        <div className="flex flex-wrap gap-2">
-          {(extending ? extendExamples : newProjectExamples).map((text) => (
-            <button
-              key={text}
-              type="button"
-              className="rounded-full border border-border bg-surface px-3 py-1.5 text-left text-sm transition-colors hover:border-accent/50 hover:text-accent"
-              onClick={() => setExample(text)}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
-      </div>
+    <Card className="grid gap-4 p-5 sm:p-6">
+      <h2 className="text-lg font-semibold">{extending ? "What do you want to add?" : "What are you building?"}</h2>
 
       {step.error && <Alert>{step.error.message}</Alert>}
 
       <Composer
-        key={example ?? "empty"}
+        key={example.revision}
         id="assistant-goal"
         label={extending ? "What do you want to add?" : "What are you building?"}
-        placeholder={extending ? "e.g. Let customers leave reviews on products" : "e.g. A booking app for a small clinic"}
-        initialText={example ?? ""}
+        placeholder={extending ? "Describe the changes you want to make…" : "Describe your app and what it needs to store…"}
+        initialText={example.prompt}
         maxLength={1000}
+        rows={3}
+        submitLabel="Start design"
         sending={step.isPending}
         onSend={start}
       />
+
+      {step.isPending && (
+        <ol aria-label="Assistant progress">
+          <TypingBubble />
+        </ol>
+      )}
+
+      <div className="grid gap-1.5">
+        <p className="text-xs text-muted">Try an example</p>
+        <div className="flex flex-wrap gap-2">
+          {(extending ? extendExamples : newProjectExamples).map(({ label, prompt }) => (
+            <button
+              key={label}
+              type="button"
+              disabled={step.isPending}
+              className="rounded-full border border-border bg-surface-muted px-3 py-1.5 text-sm transition-colors enabled:hover:border-accent/50 enabled:hover:text-accent focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
+              onClick={() => setExample(({ revision }) => ({ prompt, revision: revision + 1 }))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
     </Card>
   );
 }
