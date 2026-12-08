@@ -26,7 +26,7 @@ export function Button({
       {...props}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors",
+        "inline-flex h-9 items-center justify-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors max-sm:min-h-11",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         "disabled:cursor-not-allowed disabled:opacity-60",
         buttonVariants[variant],
@@ -44,7 +44,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
     <input
       {...props}
       className={cx(
-        "h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted",
+        "h-9 w-full min-w-0 rounded-md border border-border bg-surface px-3 text-base text-foreground placeholder:text-muted max-sm:min-h-11 sm:text-sm",
         "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft",
         "aria-invalid:border-danger",
         className,
@@ -58,7 +58,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
     <select
       {...props}
       className={cx(
-        "h-9 rounded-md border border-border bg-surface px-2.5 text-sm text-foreground",
+        "h-9 max-w-full rounded-md border border-border bg-surface px-2.5 text-base text-foreground max-sm:min-h-11 sm:text-sm",
         "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft disabled:opacity-60",
         className,
       )}
@@ -100,7 +100,7 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badg
 }
 
 export function Card({ className, ...props }: ComponentProps<"section">) {
-  return <section {...props} className={cx("rounded-lg border border-border bg-surface", className)} />;
+  return <section {...props} className={cx("min-w-0 rounded-xl border border-border bg-surface", className)} />;
 }
 
 export function Alert({ children }: { children: ReactNode }) {
@@ -176,7 +176,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
       aria-labelledby={titleId}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-0 text-foreground shadow-xl"
     >
       <div className="grid gap-4 p-5">
         <h2 id={titleId} className="text-lg font-semibold">

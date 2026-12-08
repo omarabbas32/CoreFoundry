@@ -21,7 +21,7 @@ function RedirectIfSignedIn({ children }: { children: React.ReactNode }) {
   if (status !== "signedOut") return <FullPageSpinner />;
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
+    <main className="foundry-background flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
       <div className="grid w-full max-w-sm items-center gap-10 lg:max-w-6xl lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,24rem)] lg:gap-14">
         {/* Wide screens: what CoreFoundry does, shown as the foundry casting a backend. */}
         <section className="hidden gap-5 lg:grid" aria-labelledby="hero-title">
