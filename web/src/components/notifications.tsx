@@ -39,14 +39,14 @@ export function Notifications() {
   }
 
   return (
-    <div ref={panel} className="relative">
+    <div ref={panel} className="sm:relative">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={count > 0 ? `Notifications: ${count} invitation${count === 1 ? "" : "s"} waiting` : "Notifications"}
         onClick={() => setOpen((value) => !value)}
-        className="relative grid size-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+        className="relative grid size-11 place-items-center rounded-md text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent sm:size-9"
       >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
@@ -64,7 +64,7 @@ export function Notifications() {
           id={panelId}
           role="region"
           aria-label="Notifications"
-          className="absolute right-0 z-40 mt-2 grid w-[min(22rem,calc(100vw-2rem))] gap-3 rounded-lg border border-border bg-surface p-4 shadow-xl"
+          className="absolute inset-x-3 top-full z-40 mt-2 grid max-h-[min(29rem,70dvh)] gap-3 overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-4 shadow-xl sm:left-auto sm:right-0 sm:w-88"
         >
           <h2 className="text-sm font-semibold">Notifications</h2>
           {answer.error && <Alert>{answer.error.message}</Alert>}

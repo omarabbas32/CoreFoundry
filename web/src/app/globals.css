@@ -85,3 +85,14 @@ body {
 dialog::backdrop {
   background: rgb(0 0 0 / 0.45);
 }
+
+.foundry-background {
+  background-image: radial-gradient(ellipse at 12% 0, var(--accent-soft), transparent 34rem);
+}
+
+.foundry-panel {
+  color-scheme: dark;
+  color: #e6edf3;
+  background: radial-gradient(ellipse at 88% 120%, #3a1c08, transparent 64%), #0d1117;
+  border: 1px solid #30363d;
+}

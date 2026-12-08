@@ -5,7 +5,7 @@ import { FoundryPour } from "@/components/foundry-scene";
 import { Button } from "@/components/ui";
 
 export const textareaClass =
-  "w-full resize-none rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft";
+  "w-full min-w-0 resize-none rounded-md border border-border bg-surface px-3 py-2 text-base text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft sm:text-sm";
 
 /** One chat turn with who said it: the AI on the left, the user on the right. */
 export function Bubble({
@@ -70,8 +70,7 @@ export function TypingBubble() {
 }
 
 /**
- * The message box: Enter sends, Shift+Enter adds a line. Grows with the text, and takes focus when it appears
- * (a new question arrived), so the user can just type.
+ * Enter sends, Shift+Enter adds a line. The message box grows with the text and focuses on desktop.
  */
 export function Composer({
   id,
@@ -103,7 +102,9 @@ export function Composer({
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      ref.current?.focus({ preventScroll: true });
+    }
   }, []);
 
   useEffect(() => {

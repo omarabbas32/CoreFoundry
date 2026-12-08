@@ -43,17 +43,17 @@ function Assistant() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-accent/25 bg-gradient-to-br from-accent-soft to-surface p-5 sm:p-6">
+      <div className="foundry-panel flex flex-wrap items-start justify-between gap-3 rounded-xl p-5 sm:p-6">
         <div className="grid gap-1">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{extending ? "Extend with AI" : "Design with AI"}</h1>
-          <p className="max-w-2xl text-sm text-muted">
+          <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
             Tell the assistant what you’re building. It asks follow-up questions and suggests tables you can review before applying.
           </p>
         </div>
         {viewingPast && (
           <Link
             href={`/projects/${projectId}/assistant`}
-            className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-3.5 text-sm font-medium hover:bg-surface-muted"
+            className="inline-flex min-h-11 items-center rounded-md border border-slate-600 bg-[#151b23] px-3.5 text-sm font-medium hover:bg-[#212830] focus-visible:outline-2 focus-visible:outline-blue-300"
           >
             {open ? "Back to the open conversation" : "New conversation"}
           </Link>

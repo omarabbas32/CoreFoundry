@@ -132,11 +132,11 @@ function ProjectCard({ project }: { project: Project }) {
 
 function AssistantIntro({ onCreate }: { onCreate: () => void }) {
   return (
-    <Card className="grid items-center gap-5 overflow-hidden border-accent/25 bg-gradient-to-br from-accent-soft to-surface p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
+    <section className="foundry-panel grid grid-cols-1 items-center gap-5 rounded-xl p-5 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
       <div className="grid gap-5">
         <div className="grid max-w-lg gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Design your database with AI</h2>
-          <p className="text-sm leading-relaxed text-muted sm:text-base">
+          <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Design your database with AI</h2>
+          <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
             Describe what you’re building. The assistant asks follow-up questions and drafts a MySQL schema for you to review.
           </p>
         </div>
@@ -144,23 +144,23 @@ function AssistantIntro({ onCreate }: { onCreate: () => void }) {
           <Button onClick={onCreate}>Start a project with AI</Button>
         </div>
       </div>
-      <div className="hidden rounded-xl border border-border bg-surface/90 p-4 shadow-sm md:grid md:gap-3">
+      <div className="grid min-w-0 gap-3 rounded-lg border border-slate-700 bg-[#151b23] p-3 sm:p-4">
         <div>
-          <p className="text-xs font-medium text-accent">Example proposal</p>
+          <p className="text-xs font-medium text-blue-300">Example proposal</p>
           <p className="text-sm font-semibold">Clinic booking app</p>
         </div>
         <dl className="grid gap-2 text-xs">
-          <div className="grid grid-cols-[7rem_1fr] gap-1 rounded-md bg-surface-muted px-3 py-2">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-[#212830] px-3 py-2">
             <dt className="font-mono font-medium">patients</dt>
-            <dd className="text-muted">name, email</dd>
+            <dd className="text-slate-300">name, email</dd>
           </div>
-          <div className="grid grid-cols-[7rem_1fr] gap-1 rounded-md bg-surface-muted px-3 py-2">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-[#212830] px-3 py-2">
             <dt className="font-mono font-medium">appointments</dt>
-            <dd className="text-muted">patient_id, starts_at</dd>
+            <dd className="text-slate-300">patient_id, starts_at</dd>
           </div>
         </dl>
       </div>
-    </Card>
+    </section>
   );
 }
 
